@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\SensorController;
+use App\Http\Controllers\Api\ReadingController;
+
+// Public Routes
+Route::post('/login', [AuthController::class, 'login']);
+
+// Sensor Reading Route (Authenticated by API Key, NOT User Token)
+// এটি auth:sanctum গ্রুপের বাইরে থাকতে হবে!
+Route::post('/readings', [ReadingController::class, 'store'])
+    ->middleware('sensor.api.key');
+
+// Protected Routes (Requires Auth Token + Tenant Context)
+Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', [AuthController::class, 'user']);
+    
+    // Sensor Routes
+    Route::apiResource('sensors', SensorController::class);
+});
